@@ -19,7 +19,8 @@ from data.zone_profiles import get_zone_risk_summary
 
 
 UTILIZATION_THRESHOLD = 0.75
-LLM_MODEL = "llama-3.1-8b-instant"
+# Groq retired the Llama 3.x models on 16 Aug 2026; gpt-oss is the suggested replacement.
+LLM_MODEL = os.getenv("LLM_MODEL_STRATEGY", "openai/gpt-oss-20b")
 SEVERITY_PRIORITY = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
 
@@ -46,7 +47,7 @@ def call_llm_for_decision(prompt: str) -> str:
                 {"role": "user", "content": prompt},
             ],
             temperature=0.3,
-            max_tokens=500,
+            max_tokens=1500,
         )
         return chat_completion.choices[0].message.content.strip()
     except Exception as exc:

@@ -27,8 +27,8 @@ class Settings:
 
     # ── LLM ──
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
-    LLM_MODEL_TRIAGE: str = os.getenv("LLM_MODEL_TRIAGE", "llama-3.3-70b-versatile")
-    LLM_MODEL_STRATEGY: str = os.getenv("LLM_MODEL_STRATEGY", "llama-3.1-8b-instant")
+    LLM_MODEL_TRIAGE: str = os.getenv("LLM_MODEL_TRIAGE", "openai/gpt-oss-120b")
+    LLM_MODEL_STRATEGY: str = os.getenv("LLM_MODEL_STRATEGY", "openai/gpt-oss-20b")
 
     # ── Simulation ──
     DEFAULT_SIMULATION_DELAY: float = float(os.getenv("SIMULATION_DELAY", "2.0"))

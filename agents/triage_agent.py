@@ -105,7 +105,7 @@ def triage_agent(state):
     for call in raw_calls:
         try:
             response = groq_client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=os.getenv("LLM_MODEL_TRIAGE", "openai/gpt-oss-120b"),
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": f"Transcript: {call}"}

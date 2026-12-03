@@ -171,7 +171,7 @@ def fusion_agent(state):
 
     try:
         response = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=os.getenv("LLM_MODEL_TRIAGE", "openai/gpt-oss-120b"),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": json.dumps(triage_outputs, indent=2)}
