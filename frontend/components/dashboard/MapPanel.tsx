@@ -35,6 +35,20 @@ const BOUNDS: [[number, number], [number, number]] = [
   [28.85, 77.45],
 ];
 
+// ─── Basemap tiles ───
+// CARTO's dark basemap now needs a free API key (since Aug 2026); without one
+// every tile shows an "API KEY REQUIRED" watermark. If NEXT_PUBLIC_CARTO_KEY is
+// set we use CARTO Dark Matter, otherwise keyless OpenStreetMap tiles darkened
+// with a CSS filter (see .map-tiles-dark in globals.css).
+const CARTO_KEY = process.env.NEXT_PUBLIC_CARTO_KEY;
+const TILE_URL = CARTO_KEY
+  ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`
+  : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_ATTRIBUTION = CARTO_KEY
+  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TILE_CLASS = CARTO_KEY ? undefined : "map-tiles-dark";
+
 // ─── Zone → Map Coordinate Lookup ───
 const NODE_POSITIONS: Record<string, [number, number]> = {
   connaught_place: [28.6304, 77.2177],
@@ -165,11 +179,12 @@ export function MapPanel() {
         scrollWheelZoom={true}
         dragging={true}
         doubleClickZoom={false}
-        attributionControl={false}
+        attributionControl={true}
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+          url={TILE_URL}
+          attribution={TILE_ATTRIBUTION}
+          className={TILE_CLASS}
         />
 
         {/* ─── Dispatch Route Lines ─── */}

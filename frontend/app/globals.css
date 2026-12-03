@@ -110,7 +110,17 @@
   border-bottom-color: rgba(30, 45, 74, 0.6) !important;
 }
 
-/* Hide Leaflet attribution for cleaner look */
+/* Darken keyless OpenStreetMap tiles to match the dashboard */
+.map-tiles-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%) saturate(60%);
+}
+
+/* Map data attribution (required by OpenStreetMap / CARTO), styled to fit */
 .leaflet-control-attribution {
-  display: none !important;
+  background: rgba(10, 12, 16, 0.7) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: rgba(255, 255, 255, 0.6) !important;
 }
