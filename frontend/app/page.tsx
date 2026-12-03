@@ -11,6 +11,9 @@ import { ReasoningPanel } from "@/components/dashboard/ReasoningPanel";
 import { SimulationControls } from "@/components/dashboard/SimulationControls";
 import { TranscriptInput } from "@/components/dashboard/TranscriptInput";
 import dynamic from 'next/dynamic';
+import { useEffect, useState } from "react";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 const MapPanel = dynamic(
   () => import("@/components/dashboard/MapPanel").then(mod => mod.MapPanel),
@@ -21,6 +24,22 @@ export default function DashboardPage() {
   // Initialize websocket connection
   useWebSocket();
   const { isConnected, stats } = useSystemStore();
+
+  // The backend runs on a free tier that sleeps when idle. Ping it as soon as
+  // the page opens so it starts waking, and show "WAKING UP" until the first
+  // connection instead of a red OFFLINE.
+  const [hasConnected, setHasConnected] = useState(false);
+  useEffect(() => {
+    fetch(`${API_URL}/health`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (isConnected) setHasConnected(true);
+  }, [isConnected]);
+  const status = isConnected
+    ? { label: 'LIVE', text: 'text-low', dot: 'bg-low shadow-[0_0_6px_rgba(48,209,88,0.6)]' }
+    : hasConnected
+    ? { label: 'RECONNECTING…', text: 'text-medium', dot: 'bg-medium shadow-[0_0_6px_rgba(255,149,0,0.6)]' }
+    : { label: 'WAKING UP…', text: 'text-medium', dot: 'bg-medium shadow-[0_0_6px_rgba(255,149,0,0.6)]' };
 
   const utilPct = Math.round((stats.utilization || 0) * 100);
 
@@ -35,9 +54,12 @@ export default function DashboardPage() {
           </div>
           <div className="h-4 w-px bg-border/50 mx-1"></div>
           <div className="flex items-center gap-1.5 text-[10px] font-mono">
-            <div className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-low shadow-[0_0_6px_rgba(48,209,88,0.6)]' : 'bg-critical shadow-[0_0_6px_rgba(255,45,85,0.6)]'} animate-pulse`}></div>
-            <span className={isConnected ? 'text-low' : 'text-critical'}>
-              {isConnected ? 'LIVE' : 'OFFLINE'}
+            <div className={`w-1.5 h-1.5 rounded-full ${status.dot} animate-pulse`}></div>
+            <span
+              className={status.text}
+              title={isConnected ? undefined : 'The demo backend sleeps when idle and can take up to a minute to wake.'}
+            >
+              {status.label}
             </span>
           </div>
         </div>
